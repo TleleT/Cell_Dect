@@ -1,0 +1,51 @@
+{
+  "source": "/data/txl/datasets/PanNuke/extracted",
+  "output": "/data/txl/projects/CellDetection/datasets/PanNuke",
+  "classes": [
+    "Neoplastic",
+    "Inflammatory",
+    "Connective",
+    "Dead",
+    "Epithelial"
+  ],
+  "split_rule": "fold1=train, fold2=val, fold3=test",
+  "image_format": "jpg",
+  "folds": {
+    "train": {
+      "fold": 1,
+      "images": 2656,
+      "instances_per_class": {
+        "Neoplastic": 26201,
+        "Inflammatory": 10820,
+        "Connective": 16388,
+        "Dead": 967,
+        "Epithelial": 8842
+      },
+      "empty_images": 116
+    },
+    "val": {
+      "fold": 2,
+      "images": 2523,
+      "instances_per_class": {
+        "Neoplastic": 22731,
+        "Inflammatory": 10631,
+        "Connective": 16756,
+        "Dead": 884,
+        "Epithelial": 8870
+      },
+      "empty_images": 113
+    },
+    "test": {
+      "fold": 3,
+      "images": 2722,
+      "instances_per_class": {
+        "Neoplastic": 28471,
+        "Inflammatory": 10825,
+        "Connective": 17441,
+        "Dead": 1057,
+        "Epithelial": 8860
+      },
+      "empty_images": 114
+    }
+  }
+}

@@ -1,0 +1,8 @@
+path: /data/txl/projects/CellDetection/datasets/PanNuke
+train: images/train
+val: images/val
+test: images/test
+
+nc: 5
+names: {0: Neoplastic, 1: Inflammatory, 2: Connective, 3: Dead, 4: Epithelial}
+# Images are JPG; labels are YOLO normalized xywh.
