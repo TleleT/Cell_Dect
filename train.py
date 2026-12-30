@@ -18,8 +18,8 @@ from ultralytics import RTDETR
 
 if __name__ == '__main__':
     model = RTDETR('ultralytics/cfg/models/rt-detr/rtdetr-r18.yaml')
-    # model.load('') # loading pretrain weights
-    model.train(data='/root/dataset/dataset_visdrone/data.yaml',
+    model.load('weights/rtdetr-r18.pt') # load RT-DETR-R18 pretrained weights
+    model.train(data='datasets/PanNuke/pannuke.yaml',
                 cache=False,
                 imgsz=640,
                 epochs=300,
@@ -29,5 +29,5 @@ if __name__ == '__main__':
                 # resume='', # last.pt path
                 patience=0, # 设置0代表不早提供，设置30代表精度持续30epoch没有比之前最高的高就早停
                 project='runs/train',
-                name='exp',
+                name='pannuke_rtdetr_r18',
                 )
