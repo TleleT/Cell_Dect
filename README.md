@@ -1,8 +1,8 @@
 ## PanNuke · RT-DETR-R18
 
-在项目根目录运行 `python assets/pannuke-r18/restore.py`，需要 Python 3.11 和完整的 [数据与权重分卷](assets/pannuke-r18/)。脚本校验 SHA-256，将 7,901 张 JPEG 和 YOLO 标签还原到 `datasets/PanNuke/`，自动设置 pannuke.yaml 的本机路径，并还原 `weights/rtdetr-r18.pt`。已有数据目录或权重文件会跳过，不会覆盖。分卷不能单独解压。详见[项目操作手册](audit/操作手册.md)。
+[PanNuke 数据集](datasets/PanNuke/) 包含 7,901 张 JPEG 和对应 YOLO 标签。[R18 预训练权重](weights/rtdetr-r18.pt) 已放在训练脚本使用的位置。克隆后无需解压。若项目路径改变，请将 [pannuke.yaml](datasets/PanNuke/pannuke.yaml) 中的 path 改为本机数据集绝对路径。详见[项目操作手册](audit/操作手册.md)。
 
-PanNuke 数据来自 [Gamper 等人](https://warwick.ac.uk/fac/cross_fac/tia/data/pannuke/)，已将 RGB 数组转换为 JPEG、实例掩码转换为五类检测框。转换数据按 [CC BY-NC-SA 4.0](assets/pannuke-r18/LICENSE.md) 共享，仅限非商业研究，发表时请按[原始说明](assets/pannuke-r18/SOURCE.md)引用。此数据许可不涵盖模型权重和代码。
+PanNuke 数据来自 [Gamper 等人](https://warwick.ac.uk/fac/cross_fac/tia/data/pannuke/)，已将 RGB 数组转换为 JPEG、实例掩码转换为五类检测框。转换数据按 [CC BY-NC-SA 4.0](datasets/PanNuke/LICENSE.md) 共享，仅限非商业研究，发表时请按[原始说明](datasets/PanNuke/SOURCE.md)引用。此数据许可不涵盖模型权重和代码。
 
 ---
 

@@ -1,0 +1,26 @@
+name: Restore PanNuke files once
+on:
+  push:
+    branches: [sync-pannuke-layout]
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - run: |
+          set -eu
+          git switch --detach 2d497ea1034affeb3322e4c236eeaab0ae4ec293
+          git restore --source="$GITHUB_SHA" -- README.md
+          cat assets/pannuke-r18/PanNuke.zip.* > /tmp/pannuke.zip
+          cat assets/pannuke-r18/rtdetr-r18.pt.* > weights/rtdetr-r18.pt
+          echo '383b1ff618d22fb83ae2d930c7437d46edd761f09ce82eb2f90fb29df0581ac2  /tmp/pannuke.zip' | sha256sum -c -
+          unzip -q /tmp/pannuke.zip -x datasets/PanNuke/NOTICE.md
+          git rm -qr assets/pannuke-r18
+          git add -f README.md datasets/PanNuke weights/rtdetr-r18.pt
+          test "$(git write-tree)" = d0880e93ed931d2aa6bcee0fabcf666d1af790ae
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Store PanNuke and R18 directly at training paths"
+          git push origin HEAD:refs/heads/main
