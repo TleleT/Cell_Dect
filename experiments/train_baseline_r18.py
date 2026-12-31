@@ -45,7 +45,8 @@ def results():
 
 def main():
     os.chdir(ROOT)
-    if RUN.exists():
+    resume = sys.argv[1:] == ['--resume']
+    if RUN.exists() and not resume:
         raise FileExistsError(RUN)
     import torch
     if os.getenv("B0_MEMORY_FRACTION"):
@@ -67,9 +68,33 @@ def main():
         raise ValueError('初始权重校验不符')
     start = now()
     net = RTDETR(CFG)
-    net.load(PT)
-    source = (net.ckpt.get('ema') or net.ckpt['model']).float()
-    state = source.state_dict()
+    if resume:
+        from ultralytics.models.rtdetr.train import RTDETRTrainer
+        last = RUN/'weights/last.pt'
+        rows = results()
+        start_epoch = len(rows)
+        if not 0 < start_epoch < 300 or [r['epoch'] for r in rows]!=list(range(1,start_epoch+1)):
+            raise ValueError('断点轮次不连续')
+        meta = json.loads((RUN/'runtime.json').read_text())
+        if any(meta['args'][k]!=v for k,v in ARGS.items()):
+            raise ValueError('训练参数与原运行不符')
+        original_args = (RUN/'args.yaml').read_bytes()
+
+        class ResumeTrainer(RTDETRTrainer):
+            def check_resume(self, overrides):
+                self.args.save_dir = str(RUN)
+                self.resume = True
+
+            def setup_model(self):
+                ck = torch.load(last,map_location='cpu',weights_only=False)
+                if ck['epoch']+1!=start_epoch or any(ck[k] is None for k in ('optimizer','ema','model')):
+                    raise ValueError('断点缺失状态或与 CSV 不符')
+                self.model = self.get_model(cfg=ck['model'].yaml,weights=ck['model'].float())
+                return ck
+    else:
+        net.load(PT)
+        source = (net.ckpt.get('ema') or net.ckpt['model']).float()
+        state = source.state_dict()
 
     def record(t):
         if Path(t.save_dir).resolve() != RUN:
@@ -77,6 +102,16 @@ def main():
         head = t.model.model[-1]
         if (head.nc, head.num_queries, len(head.decoder.layers), head.f) != (5, 300, 3, [19, 22, 25]):
             raise ValueError('结构与 B0 不符')
+        if resume:
+            if t.start_epoch!=start_epoch or not t.optimizer.state or not t.ema.updates:
+                raise ValueError('断点恢复失败')
+            meta.setdefault('resumptions',[]).append(dict(time=now(),after=start_epoch,
+                  old_pid=meta['pid'],pid=os.getpid(),device=os.getenv('CUDA_VISIBLE_DEVICES'),
+                  ema_updates=t.ema.updates,commit=command('git','rev-parse','HEAD')))
+            meta['pid'] = os.getpid()
+            write(RUN/'runtime.json',meta)
+            print('断点已恢复',meta['resumptions'][-1],flush=True)
+            return
         params = dict(t.model.named_parameters())
         matched = [k for k, v in params.items() if k in state and state[k].shape == v.shape]
         if not matched or any(not torch.equal(params[k].detach().cpu(), state[k].cpu()) for k in matched):
@@ -111,18 +146,27 @@ def main():
             raise FloatingPointError(f'第 {t.epoch+1} 轮损失异常')
 
     def epoch(t):
+        import gc
+        gc.collect()
+        torch.cuda.empty_cache()
         rows = results()
         if not rows or rows[-1]['epoch'] != t.epoch+1 or not all(p.is_file() and p.stat().st_size for p in (t.best,t.last)):
             raise RuntimeError('指标或检查点不完整')
         with (RUN/'progress.jsonl').open('a') as f:
             print(json.dumps(dict(time=now(),epoch=t.epoch+1,seconds=t.epoch_time,
-                                  peak_mib=torch.cuda.max_memory_allocated()/2**20,
-                                  eta_hours=(time.time()-t.train_time_start)/len(rows)*(300-len(rows))/3600,
+                                  allocated_mib=torch.cuda.memory_allocated()/2**20,peak_mib=torch.cuda.max_memory_allocated()/2**20,
+                                  eta_hours=(time.time()-t.train_time_start)/(len(rows)-t.start_epoch)*(300-len(rows))/3600,
                                   metrics=rows[-1])),file=f)
     net.add_callback('on_train_start',record)
     net.add_callback('on_train_batch_end',check_batch)
     net.add_callback('on_fit_epoch_end',epoch)
-    net.train(**ARGS)
+    if resume:
+        try:
+            net.train(trainer=ResumeTrainer,resume=str(last),**ARGS)
+        finally:
+            (RUN/'args.yaml').write_bytes(original_args)
+    else:
+        net.train(**ARGS)
     if [r['epoch'] for r in results()] != list(range(1,301)):
         raise RuntimeError('训练未完整结束')
     write(RUN/'success.json',dict(finished=now(),epochs=300,best_sha256=hashlib.sha256((RUN/'weights/best.pt').read_bytes()).hexdigest()))
