@@ -148,7 +148,6 @@ def main():
     def epoch(t):
         import gc
         gc.collect()
-        torch.cuda.empty_cache()
         rows = results()
         if not rows or rows[-1]['epoch'] != t.epoch+1 or not all(p.is_file() and p.stat().st_size for p in (t.best,t.last)):
             raise RuntimeError('指标或检查点不完整')
