@@ -9,10 +9,10 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from train_baseline_r18 import ROOT, NAME, RUN, results, now, write
+from train_baseline_r18 import ROOT, NAME, RUN, CONTINUOUS, results, now, write
 
-CONTROL = ROOT/'runs/b0_control'
-DEST = ROOT/'experiments/B0_RTDETR_R18'
+CONTROL = ROOT/'runs'/('b0_continuous_control' if CONTINUOUS else 'b0_control')
+DEST = ROOT/'experiments'/('B0_RTDETR_R18_continuous' if CONTINUOUS else 'B0_RTDETR_R18')
 AUDIT = ROOT/'runs/audit'/NAME
 BEST = RUN/'weights/best.pt'
 
@@ -35,6 +35,8 @@ def wait_training(pid):
             break
         time.sleep(30)
     marker = read(RUN/'success.json')
+    if CONTINUOUS and (not marker.get('continuous') or marker['pid'] != pid):
+        raise RuntimeError('连续训练校验不通过')
     data = results()
     if (marker['epochs']!=300 or [r['epoch'] for r in data]!=list(range(1,301))
             or digest()!=marker['best_sha256']):
@@ -71,7 +73,7 @@ def export(marker,run):
     vals = ck['train_metrics']
     lines = ['# PanNuke B0 训练结果',f"训练起止时间 {run['start']} 至 {marker['finished']}。",
              f"模型按项目验证集 fitness 选出，最佳权重来自第 {epoch}/300 轮。指标来自该轮验证集，未使用测试集。",
-             f"训练启动时 HEAD 为 {run['commit']}，未提交的 B0 脚本和积分兼容修改见本实验代码提交。"]
+             f"训练启动时 HEAD 为 {run['commit']}。"]
     for k,v in vals.items():
         if k.startswith('metrics/'):
             if not math.isfinite(v):
@@ -124,12 +126,16 @@ def main():
     sha = marker['best_sha256']
     diagnose(AUDIT.with_name(NAME+'_smoke20'),True,sha)
     diagnose(AUDIT,False,sha)
+    DEST.mkdir(exist_ok=True)
     paths = export(marker,run)
     if digest()!=sha:
         raise ValueError('权重已改变')
     write(CONTROL/'export.json',dict(time=now(),files=paths))
     (RUN/'weights/last.pt').unlink(missing_ok=True)
     print(now(),'诊断及报告已完成，已清理 last.pt',flush=True)
+    if CONTINUOUS:
+        print('连续实验轻量结果已导出，等待核对后同步',flush=True)
+        return
     publish(paths)
     print(now(),'已同步 main',flush=True)
 

@@ -33,3 +33,9 @@ gt_coverage.csv 用文件名和从 0 开始的标签行序号标识 GT，列为�
 首次运行在第 30 轮遇到物理 GPU 1 剩余显存不足，已完成的 29 轮保留。确认旧进程退出并核对 last.pt 与结果行数后，原训练命令末尾增加 --resume，改用新日志。独立入口显式恢复原训练模型、AdamW、EMA 和更新步数，避免通用加载逻辑把 EMA 当作训练模型。绝对轮次决定学习率。保持原始 args.yaml，runtime.json 的 resumptions 记录恢复位置。断点不包含随机数生成器和采样器状态，不能保证与不中断时完全相同。每轮回收不可达 Python 对象，记录当前分配和进程峰值。恢复进程写入新 PID 后重新启动等待脚本。缺失成功标记时不运行正式诊断。
 
 第 58 轮再次遇到 GPU 1 显存不足。第 30 至 57 轮结束时张量显存均稳定在约 439 MiB。第二次恢复后继续回收 Python 对象，但去掉手动 empty_cache，让 PyTorch 复用缓存。下次只在 CUDA OOM 后尝试恢复，连续两次没有新完成轮次则等卡空闲。实际服务器执行的是 runs/b0_control/retry.sh，归档版 experiments/recover_b0.sh 改为按脚本目录定位项目并按 GPU 1 查询 UUID。仅在原进程退出、等待进程已停止且 runs/b0_control/current 记录原 PID 与日志路径时使用。此脚本在恢复成功后自行调用 finish_b0.py。
+
+## 连续复现实验
+
+独立入口 experiments/continuous_b0.py 在本机以用户级 systemd 服务 celldect-b0-continuous 运行。每 10 秒检查两卡，要求连续 120 秒利用率至多 5%、可用显存至少 28000 MiB，且没有其他计算任务（仅允许本机已核实的两个常驻平台服务，各不超过 1700 MiB）。不设置独占模式，不能阻止其他进程之后申请显存。训练使用单张卡，分配上限 25%。每轮回收 Python 对象，保留 PyTorch 空闲缓存供下轮复用，结束后正常释放。该行为仅在 B0_CONTINUOUS=1 生效。
+
+从原始 R18 预训练权重启动，不读取此前训练断点。新训练、诊断和汇总目录分别在原路径末尾添加 _continuous。runs/b0_continuous_control/status.json 记录排队和执行状态，train.log 与 finish.log 分别记录训练和诊断。要求同一进程完成连续的 1 至 300 轮，权重验证、20 图和完整验证集诊断均通过后才清理 last.pt。失败保留现场，不使用断点拼接结果。原 B0 保持不变。

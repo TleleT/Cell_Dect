@@ -13,7 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-NAME = 'pannuke_rtdetr_r18_b0'
+CONTINUOUS = os.environ.get('B0_CONTINUOUS') == '1'
+NAME = 'pannuke_rtdetr_r18_b0' + ('_continuous' if CONTINUOUS else '')
 RUN = ROOT / 'runs/train' / NAME
 CFG = 'ultralytics/cfg/models/rt-detr/rtdetr-r18.yaml'
 PT = 'weights/rtdetr-r18.pt'
@@ -46,6 +47,8 @@ def results():
 def main():
     os.chdir(ROOT)
     resume = sys.argv[1:] == ['--resume']
+    if CONTINUOUS and resume:
+        raise ValueError('连续实验禁止断点续训')
     if RUN.exists() and not resume:
         raise FileExistsError(RUN)
     import torch
@@ -145,14 +148,19 @@ def main():
         if not torch.isfinite(t.loss).all() or not torch.isfinite(t.loss_items).all():
             raise FloatingPointError(f'第 {t.epoch+1} 轮损失异常')
 
+    recorded = set()
+
     def epoch(t):
         import gc
         gc.collect()
+        if t.epoch in recorded:  # 最佳权重复验时也会触发 on_fit_epoch_end
+            return
+        recorded.add(t.epoch)
         rows = results()
         if not rows or rows[-1]['epoch'] != t.epoch+1 or not all(p.is_file() and p.stat().st_size for p in (t.best,t.last)):
             raise RuntimeError('指标或检查点不完整')
         with (RUN/'progress.jsonl').open('a') as f:
-            print(json.dumps(dict(time=now(),epoch=t.epoch+1,seconds=t.epoch_time,
+            print(json.dumps(dict(time=now(),pid=os.getpid(),reserved_mib=torch.cuda.memory_reserved()/2**20,epoch=t.epoch+1,seconds=t.epoch_time,
                                   allocated_mib=torch.cuda.memory_allocated()/2**20,peak_mib=torch.cuda.max_memory_allocated()/2**20,
                                   eta_hours=(time.time()-t.train_time_start)/(len(rows)-t.start_epoch)*(300-len(rows))/3600,
                                   metrics=rows[-1])),file=f)
@@ -168,7 +176,11 @@ def main():
         net.train(**ARGS)
     if [r['epoch'] for r in results()] != list(range(1,301)):
         raise RuntimeError('训练未完整结束')
-    write(RUN/'success.json',dict(finished=now(),epochs=300,best_sha256=hashlib.sha256((RUN/'weights/best.pt').read_bytes()).hexdigest()))
+    if CONTINUOUS:
+        history = [json.loads(x) for x in (RUN/'progress.jsonl').read_text().splitlines()]
+        if [(x['epoch'],x['pid']) for x in history] != [(i,os.getpid()) for i in range(1,301)]:
+            raise RuntimeError('非同一进程连续训练')
+    write(RUN/'success.json',dict(finished=now(),epochs=300,pid=os.getpid(),continuous=CONTINUOUS,best_sha256=hashlib.sha256((RUN/'weights/best.pt').read_bytes()).hexdigest()))
 
 
 if __name__ == '__main__':

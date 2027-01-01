@@ -401,7 +401,8 @@ class BaseTrainer:
             self.epoch_time = tnow - self.epoch_time_start
             self.epoch_time_start = tnow
             self.run_callbacks('on_fit_epoch_end')
-            torch.cuda.empty_cache()  # clears GPU vRAM at end of epoch, can help with out of memory errors
+            if os.getenv('B0_CONTINUOUS') != '1':
+                torch.cuda.empty_cache()  # 连续实验复用缓存，避免每轮重新竞争显存
 
             # Early Stopping
             if RANK != -1:  # if DDP training
