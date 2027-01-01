@@ -44,6 +44,29 @@ def results():
     return rows
 
 
+def reserve_cuda(torch):
+    """同一训练进程、默认流内预热大小块缓存，不持有占位张量。"""
+    mib = 2**20
+    if torch.cuda.device_count() != 1:
+        raise RuntimeError("连续训练要求只暴露一张 GPU")
+    free, total = torch.cuda.mem_get_info(0)
+    if free < 10*1024*mib:
+        raise RuntimeError("显存不足，取消本次启动")
+    # 256 MiB 小块池，5888 MiB 大块池。释放后由原生分配器复用。
+    small = [torch.empty(mib, dtype=torch.uint8, device='cuda:0') for _ in range(256)]
+    large = torch.empty(5888*mib, dtype=torch.uint8, device='cuda:0')
+    del small, large
+    torch.cuda.synchronize(0)
+    cached = (torch.cuda.memory_reserved(0)-torch.cuda.memory_allocated(0)) / mib
+    if cached < 6144:
+        raise RuntimeError(f'未建立足量缓存，实际 {cached} MiB')
+    info = dict(time=now(), pid=os.getpid(), requested_mib=6144, cached_mib=cached,
+                free_before_mib=free/mib, total_mib=total/mib)
+    print('CUDA 缓存预热完成',info,flush=True)
+    torch.cuda.reset_peak_memory_stats(0)
+    return info
+
+
 def main():
     os.chdir(ROOT)
     resume = sys.argv[1:] == ['--resume']
@@ -54,6 +77,7 @@ def main():
     import torch
     if os.getenv("B0_MEMORY_FRACTION"):
         torch.cuda.set_per_process_memory_fraction(float(os.environ["B0_MEMORY_FRACTION"]), 0)
+    cache_start = reserve_cuda(torch) if CONTINUOUS else None
     import yaml
     import ultralytics
     from ultralytics import RTDETR
@@ -129,7 +153,7 @@ def main():
         shutil.copyfile(CFG, RUN/'rtdetr-r18.yaml')
         (RUN/'model.txt').write_text(str(t.model))
         (RUN/'environment.txt').write_text(sys.version + '\n' + command(sys.executable, '-m', 'pip', 'list', '--format=freeze')+'\n')
-        metadata = dict(memory_fraction=os.getenv("B0_MEMORY_FRACTION"), start=start, first_epoch=now(), pid=os.getpid(), commit=command('git','rev-parse','HEAD'),
+        metadata = dict(cuda_prewarm=cache_start, memory_fraction=os.getenv("B0_MEMORY_FRACTION"), start=start, first_epoch=now(), pid=os.getpid(), commit=command('git','rev-parse','HEAD'),
                         gpu=os.environ.get('CUDA_VISIBLE_DEVICES'), gpu_name=torch.cuda.get_device_name(),
                         memory_bytes=torch.cuda.get_device_properties(0).total_memory,
                         torch=torch.__version__, cuda=torch.version.cuda, cudnn=torch.backends.cudnn.version(),
