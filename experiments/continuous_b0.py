@@ -69,7 +69,13 @@ def main():
     for p in (RUN, ROOT/'runs/audit'/NAME, ROOT/'runs/audit'/(NAME+'_smoke20')):
         if p.exists():
             raise FileExistsError(p)
-    index,uuid = wait_gpu()
+    if os.environ.get('B0_START_GPU1') == '1':
+        index,uuid,free = next(g for g in query('gpu=index,uuid,memory.free') if g[0]=='1')
+        if int(free)<12288:
+            raise RuntimeError('GPU 1 启动时不足 12 GiB')
+        status('按用户指令直接启动',gpu=index,free_mib=int(free))
+    else:
+        index,uuid = wait_gpu()
     os.environ.update(CUDA_VISIBLE_DEVICES=uuid,B0_MEMORY_FRACTION='0.25')
     log = CONTROL/'train.log'
     with log.open('x') as f:
