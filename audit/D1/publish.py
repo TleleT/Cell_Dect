@@ -33,8 +33,9 @@ def extra(folder,tag):
     assert ((g.image+'.jpg').values==baseline.image.values).all() and (g.id.values==baseline.gt_id.values).all()
     v=np.load(folder/'gt_by_stage.npz')
     comparison=[]
-    from paired import paired_tables
+    from paired import paired_tables,attribution
     paired_tables(g,v,folder)
+    attribution(g,v,folder)
     for method,key in [('All','all'),('q_Q0','native'),('d_Q0','final'),('d_Q0_filtered','filtered')]:
         for i,metric in enumerate(['iou30','iou50','iou75','class50','center12']):
             a=v[method][:,i]
@@ -79,7 +80,7 @@ def main():
         dest.mkdir(exist_ok=True,parents=True)
         for src in folder.glob('*.csv'):
             if src.stem in ('per_gt','per_image_selection'): continue
-            if src.stem in ['oracle_analysis','oracle_decoder','oracle_budget','query_replacement']:
+            if src.stem in ['oracle_transfer','oracle_analysis','oracle_decoder','oracle_budget','query_replacement']:
                 target=dest/'GT_assisted_Oracle'
             else:
                 target=dest
