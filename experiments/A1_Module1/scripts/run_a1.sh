@@ -18,10 +18,11 @@ stage(){
    tail -12 "$logfile"
    grep -qi 'out of memory' "$logfile" || return 1
    mv "$logfile" "$logfile.$(date +%s)"
+   export STREAM=1
    sleep 20
  done
 }
-stage extract_supervision
+if [[ ${1:-} != continue ]]; then stage extract_supervision; fi
 if [[ ${1:-} == extract ]]; then exit 0; fi
 stage train_sduqs
 stage evaluate_sduqs
