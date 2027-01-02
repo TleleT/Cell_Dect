@@ -74,14 +74,18 @@ def plots(folder,out,comparison):
     bar(pivot(border,'subset','group','all50').reindex(['Touch','Within2','Within4','Interior','Thin','Regular'])[['Tiny','All']]*100,out,'07_border','Initial coverage (%)')
     anchors=get('anchor_scale_analysis').query("stage=='grid'")
     bar(pivot(anchors,'scale','group','cov50').reindex(columns=['Tiny','Small','Medium','All'])*100,out,'08_anchor','Raw anchor coverage (%) by P3 side ratio')
-    heat=pivot(get('size_density_analysis'),'size','density','loss').reindex(index=groups[:4],columns=['Normal','Dense','Very Dense'])*100
+    joint=get('size_density_analysis')
+    heat=pivot(joint,'size','density','loss').reindex(index=groups[:4],columns=['Normal','Dense','Very Dense'])*100
+    counts=pivot(joint,'size','density','gt').reindex_like(heat)
     fig,ax=plt.subplots(figsize=(6,4))
-    im=ax.imshow(heat,cmap='YlOrRd',vmin=0,aspect='auto')
+    from matplotlib.colors import PowerNorm
+    im=ax.imshow(heat,cmap='YlOrRd',norm=PowerNorm(.4,vmin=0,vmax=100),aspect='auto')
     for (i,j),x in np.ndenumerate(heat.values):
-        ax.text(j,i,'–' if np.isnan(x) else f'{x:.2f}',ha='center',color='white' if x>np.nanmax(heat)*.62 else 'black')
+        ax.text(j,i,'n=0' if np.isnan(x) else f'{x:.2f}\n(n={counts.iat[i,j]:,.0f})',
+                ha='center',va='center',color='white' if x>30 else 'black')
     ax.set_xticks(range(3),heat.columns)
     ax.set_yticks(range(4),heat.index)
-    fig.colorbar(im,ax=ax,label='Top-300 loss (pp)')
+    fig.colorbar(im,ax=ax,ticks=[0,1,5,10,25,50,100],label='Top-300 loss (pp, power scale)')
     finish(out,'09_joint')
     q=get('query_allocation')
     q=q[q.stage.str.startswith('q_')].copy()
