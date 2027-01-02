@@ -96,12 +96,10 @@ def report():
         a,b=np.concatenate(en),np.concatenate(de)
         if j==0:base=(a,b)
         r=dict(method=name)
-        if j and all(x is y for x,y in zip(ref,stats)):
-            r.update(metrics)
-        else:
-            metrics=detection(truth,stats)
-            metrics['Small_AP50']=area_ap(truth,stats,sm)
-            r.update(metrics)
+        # 即使没有替换也重新积分，避免误复用相邻方案的指标
+        metrics=detection(truth,stats)
+        metrics['Small_AP50']=area_ap(truth,stats,sm)
+        r.update(metrics)
         fg,uniq=np.sum(cnt,axis=0)
         z=np.stack([x[3][j] for x in data])
         r.update(Tiny_touch=b[tiny&touch,0].mean(),Tiny_internal=b[tiny&~touch,0].mean(),
@@ -126,6 +124,6 @@ def report():
         df.set_index('method').loc[seq].to_csv(B/(key+('_results' if key=='ablation' else '_sensitivity')+'.csv'))
     pd.DataFrame(dist,columns='method protected tail reserve reserve_max utility_max swaps50 swaps95 max'.split()).to_csv(B/'query_distribution.csv',index=False)
     pd.DataFrame(examples,columns='method stage event image id'.split()).to_csv(B/'examples.csv',index=False)
-    bootstrap(truth,ref,main)
+    if 'tables' not in sys.argv:bootstrap(truth,ref,main)
 if __name__=='__main__':
     report()

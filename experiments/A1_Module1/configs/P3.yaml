@@ -1,0 +1,21 @@
+batch: 16
+cache:
+- a1dbf544bc49e414fa60f0136975f3c484da4c19412faac56839ca816215ad4f
+- 1d355bb2034e635f35351422220082a817ac4b18ba36ca027edcbe451f419dd0
+code: 606c91406b6b54e6c3c17bea5fdc250a4bb464277672192bbcf923c2487ff291
+epochs: 50
+eta_min: 1.0e-05
+head: 96d700ec57b0f68d1061708c02e83ba7df68abe91273edb5fca207c4f1f0a84a
+label: 3
+loss: BCEWithLogitsLoss
+lr: 0.001
+optimizer: AdamW
+parameters: 19801
+patience: 10
+scheduler: CosineAnnealingLR
+seed: 0
+sha: 67f003abf764f1a0d511e26914f2fe390080e351f879b81163b92436f99d3434
+train: PanNuke fold1
+validation: fold2 seed=0 n=128
+variant: 3
+weight_decay: 0.0001
