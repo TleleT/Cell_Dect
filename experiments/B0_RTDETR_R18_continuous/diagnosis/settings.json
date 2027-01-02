@@ -1,0 +1,62 @@
+{
+  "split": "val",
+  "images": 2523,
+  "gt": 59872,
+  "smoke": false,
+  "confidence": 0.25,
+  "weights_sha256": "67f003abf764f1a0d511e26914f2fe390080e351f879b81163b92436f99d3434",
+  "imgsz": 640,
+  "sizes_px2": [
+    256,
+    1024,
+    4096
+  ],
+  "density": [
+    1,
+    60,
+    100
+  ],
+  "classes": [
+    "Neoplastic",
+    "Inflammatory",
+    "Connective",
+    "Dead",
+    "Epithelial"
+  ],
+  "stages": [
+    "all",
+    "top50",
+    "top100",
+    "top200",
+    "top300",
+    "top400",
+    "top500",
+    "top600",
+    "top900",
+    "native",
+    "D1",
+    "D2",
+    "D3",
+    "final",
+    "filtered"
+  ],
+  "flags": [
+    "iou30",
+    "iou50",
+    "iou75",
+    "class50",
+    "center12"
+  ],
+  "ks": [
+    50,
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    900
+  ],
+  "rank": "stable descending maximum logit, valid anchors only",
+  "device": "NVIDIA GeForce RTX 5090"
+}
