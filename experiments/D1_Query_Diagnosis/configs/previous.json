@@ -1,0 +1,89 @@
+{
+  "model": "previous",
+  "parts": [
+    {
+      "model": "previous",
+      "sha": "0d69a61b05eeff21f3160660b6281d24bb8edbd138a1d791dd7c416e037dabb2",
+      "device": "cpu",
+      "flags_different": 55,
+      "images": 420,
+      "seconds": 522.575187921524,
+      "pid": 869054,
+      "peak_cuda": 0,
+      "commit": "add00d8b3e926e1776f0d2ed52e6c448bb6aca46"
+    },
+    {
+      "model": "previous",
+      "sha": "0d69a61b05eeff21f3160660b6281d24bb8edbd138a1d791dd7c416e037dabb2",
+      "device": "cpu",
+      "flags_different": 51,
+      "images": 420,
+      "seconds": 523.3797535896301,
+      "pid": 869056,
+      "peak_cuda": 0,
+      "commit": "add00d8b3e926e1776f0d2ed52e6c448bb6aca46"
+    },
+    {
+      "model": "previous",
+      "sha": "0d69a61b05eeff21f3160660b6281d24bb8edbd138a1d791dd7c416e037dabb2",
+      "device": "cpu",
+      "flags_different": 57,
+      "images": 420,
+      "seconds": 527.7422459125519,
+      "pid": 869055,
+      "peak_cuda": 0,
+      "commit": "add00d8b3e926e1776f0d2ed52e6c448bb6aca46"
+    },
+    {
+      "model": "previous",
+      "sha": "0d69a61b05eeff21f3160660b6281d24bb8edbd138a1d791dd7c416e037dabb2",
+      "device": "cpu",
+      "flags_different": 77,
+      "images": 421,
+      "seconds": 526.2489101886749,
+      "pid": 869053,
+      "peak_cuda": 0,
+      "commit": "add00d8b3e926e1776f0d2ed52e6c448bb6aca46"
+    },
+    {
+      "model": "previous",
+      "sha": "0d69a61b05eeff21f3160660b6281d24bb8edbd138a1d791dd7c416e037dabb2",
+      "device": "cpu",
+      "flags_different": 54,
+      "images": 421,
+      "seconds": 516.3908643722534,
+      "pid": 869052,
+      "peak_cuda": 0,
+      "commit": "add00d8b3e926e1776f0d2ed52e6c448bb6aca46"
+    },
+    {
+      "model": "previous",
+      "sha": "0d69a61b05eeff21f3160660b6281d24bb8edbd138a1d791dd7c416e037dabb2",
+      "device": "cpu",
+      "flags_different": 61,
+      "images": 421,
+      "seconds": 519.427494764328,
+      "pid": 869051,
+      "peak_cuda": 0,
+      "commit": "add00d8b3e926e1776f0d2ed52e6c448bb6aca46"
+    }
+  ],
+  "steps": {
+    "scores": {
+      "seconds": 174.77780675888062,
+      "images": 2523
+    },
+    "control": {
+      "seconds": 6.648046016693115,
+      "images": 2523
+    },
+    "ap": {
+      "seconds": 170.66936230659485,
+      "images": 2523
+    },
+    "coverage": {
+      "seconds": 223.7845437526703,
+      "images": 2523
+    }
+  }
+}

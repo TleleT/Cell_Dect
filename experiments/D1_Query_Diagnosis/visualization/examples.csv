@@ -1,0 +1,4 @@
+image,id,size,density,edge,best_rank,best_iou
+fold2_0153,0,Small,Dense,47,445,0.514811275
+fold2_0117,14,Tiny,Normal,31,348,0.434987032
+fold2_0001,1,Tiny,Normal,0,177,0.199263045

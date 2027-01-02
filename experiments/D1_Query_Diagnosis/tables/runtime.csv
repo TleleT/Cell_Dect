@@ -1,0 +1,9 @@
+model,stage,seconds,images
+continuous,scores,19.442927360534668,2523
+continuous,control,105.40856885910034,2523
+continuous,ap,106.7054078578949,2523
+continuous,coverage,235.91769099235535,2523
+previous,scores,174.77780675888062,2523
+previous,control,6.648046016693115,2523
+previous,ap,170.66936230659485,2523
+previous,coverage,223.7845437526703,2523

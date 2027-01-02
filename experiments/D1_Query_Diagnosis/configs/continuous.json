@@ -1,0 +1,89 @@
+{
+  "model": "continuous",
+  "parts": [
+    {
+      "model": "continuous",
+      "sha": "67f003abf764f1a0d511e26914f2fe390080e351f879b81163b92436f99d3434",
+      "device": "cpu",
+      "flags_different": 52,
+      "images": 420,
+      "seconds": 842.6109008789062,
+      "pid": 818625,
+      "peak_cuda": 0,
+      "commit": "94dc0983207d9dc5ad8f8ceac50e736f2954c3e7"
+    },
+    {
+      "model": "continuous",
+      "sha": "67f003abf764f1a0d511e26914f2fe390080e351f879b81163b92436f99d3434",
+      "device": "cpu",
+      "flags_different": 50,
+      "images": 420,
+      "seconds": 791.7413561344147,
+      "pid": 818627,
+      "peak_cuda": 0,
+      "commit": "94dc0983207d9dc5ad8f8ceac50e736f2954c3e7"
+    },
+    {
+      "model": "continuous",
+      "sha": "67f003abf764f1a0d511e26914f2fe390080e351f879b81163b92436f99d3434",
+      "device": "cpu",
+      "flags_different": 61,
+      "images": 420,
+      "seconds": 808.1133196353912,
+      "pid": 818626,
+      "peak_cuda": 0,
+      "commit": "94dc0983207d9dc5ad8f8ceac50e736f2954c3e7"
+    },
+    {
+      "model": "continuous",
+      "sha": "67f003abf764f1a0d511e26914f2fe390080e351f879b81163b92436f99d3434",
+      "device": "cpu",
+      "flags_different": 73,
+      "images": 421,
+      "seconds": 800.7649366855621,
+      "pid": 818624,
+      "peak_cuda": 0,
+      "commit": "94dc0983207d9dc5ad8f8ceac50e736f2954c3e7"
+    },
+    {
+      "model": "continuous",
+      "sha": "67f003abf764f1a0d511e26914f2fe390080e351f879b81163b92436f99d3434",
+      "device": "cpu",
+      "flags_different": 58,
+      "images": 421,
+      "seconds": 862.1566841602325,
+      "pid": 818623,
+      "peak_cuda": 0,
+      "commit": "94dc0983207d9dc5ad8f8ceac50e736f2954c3e7"
+    },
+    {
+      "model": "continuous",
+      "sha": "67f003abf764f1a0d511e26914f2fe390080e351f879b81163b92436f99d3434",
+      "device": "cpu",
+      "flags_different": 35,
+      "images": 421,
+      "seconds": 852.2450006008148,
+      "pid": 818622,
+      "peak_cuda": 0,
+      "commit": "94dc0983207d9dc5ad8f8ceac50e736f2954c3e7"
+    }
+  ],
+  "steps": {
+    "scores": {
+      "seconds": 19.442927360534668,
+      "images": 2523
+    },
+    "control": {
+      "seconds": 105.40856885910034,
+      "images": 2523
+    },
+    "ap": {
+      "seconds": 106.7054078578949,
+      "images": 2523
+    },
+    "coverage": {
+      "seconds": 235.91769099235535,
+      "images": 2523
+    }
+  }
+}
